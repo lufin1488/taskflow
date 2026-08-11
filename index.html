@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TaskFlow — управление задачами команды без хаоса</title>
+<meta name="description" content="Канбан-доска для команд: доски, дедлайны, приоритеты и аналитика в одном месте. Работает сразу, без регистрации.">
+<meta property="og:title" content="TaskFlow — управление задачами команды без хаоса">
+<meta property="og:description" content="Доски, дедлайны и аналитика в одном месте. Настройка за 5 минут.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#FFFFFF; --soft:#F7F6FC; --line:#E8E6F2;
+    --text:#1A1B2E; --text-dim:#5A5B72; --text-mute:#8C8DA3;
+    --brand:#6D5EF6; --brand-soft:#EEEBFE; --brand-dark:#5A4AE3; --accent:#C05EF6;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{font-family:'Inter',system-ui,sans-serif;color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased;line-height:1.55;}
+  a{color:inherit;text-decoration:none;}
+  button{font-family:inherit;cursor:pointer;border:none;}
+  :focus-visible{outline:2px solid var(--brand);outline-offset:3px;border-radius:6px;}
+  .wrap{max-width:1140px;margin:0 auto;padding:0 28px;}
+
+  nav{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.86);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);}
+  .nav-in{max-width:1140px;margin:0 auto;padding:15px 28px;display:flex;align-items:center;gap:16px;}
+  .logo{font-size:21px;font-weight:800;display:flex;align-items:center;gap:9px;}
+  .logo .dot{width:27px;height:27px;border-radius:8px;background:linear-gradient(135deg,#6D5EF6,#9A7BFF);}
+  .nav-links{display:flex;gap:28px;font-size:14.5px;font-weight:500;color:var(--text-dim);margin-left:22px;}
+  .nav-links a:hover{color:var(--brand);}
+  .nav-right{display:flex;gap:13px;align-items:center;margin-left:auto;}
+  .btn{background:var(--brand);color:#fff;padding:12px 24px;border-radius:10px;font-size:14.5px;font-weight:600;display:inline-flex;align-items:center;gap:8px;transition:background .15s,transform .1s,box-shadow .2s;}
+  .btn:hover{background:var(--brand-dark);box-shadow:0 8px 22px -10px rgba(109,94,246,.75);}
+  .btn:active{transform:scale(.98);}
+  .btn-lg{padding:15px 30px;font-size:15.5px;border-radius:12px;}
+  .btn-ghost{background:var(--soft);color:var(--text);}
+  .btn-ghost:hover{background:var(--brand-soft);color:var(--brand);box-shadow:none;}
+  .login{font-weight:600;font-size:14.5px;}
+  .login:hover{color:var(--brand);}
+
+  .hero{text-align:center;padding:76px 0 40px;}
+  .badge{display:inline-block;background:var(--brand-soft);color:var(--brand);font-size:13px;font-weight:600;padding:7px 16px;border-radius:20px;margin-bottom:26px;}
+  h1{font-size:clamp(36px,5.6vw,60px);line-height:1.07;font-weight:800;letter-spacing:-1.2px;max-width:840px;margin:0 auto 22px;}
+  h1 em{font-style:normal;background:linear-gradient(120deg,var(--brand),var(--accent));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
+  .lead{font-size:clamp(16px,2vw,19px);color:var(--text-dim);max-width:570px;margin:0 auto 32px;}
+  .hero-actions{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;}
+  .note{font-size:13px;color:var(--text-mute);margin-top:18px;}
+
+  .shot{margin:52px auto 0;max-width:1000px;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 40px 80px -40px rgba(109,94,246,.5);background:var(--soft);}
+  .shot-bar{display:flex;gap:7px;padding:13px 16px;border-bottom:1px solid var(--line);background:#fff;}
+  .shot-bar i{width:11px;height:11px;border-radius:50%;background:#DDD9EE;}
+  .board{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:20px;text-align:left;}
+  .bcol h4{font-size:12px;font-weight:700;color:var(--text-dim);margin-bottom:11px;text-transform:uppercase;letter-spacing:.6px;}
+  .card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 13px;margin-bottom:9px;}
+  .card .t{font-size:13.5px;font-weight:600;}
+  .card .m{height:6px;border-radius:4px;background:#EFEDF8;margin-top:8px;width:72%;}
+  .card .p{display:inline-block;font-size:10.5px;font-weight:600;padding:3px 9px;border-radius:12px;margin-top:9px;}
+  .p-hi{background:#FDE7E7;color:#D9534F;}.p-md{background:#FFF3DC;color:#C08A2E;}.p-lo{background:#E4F6EA;color:#3F9D5B;}
+
+  section{padding:78px 0;}
+  .sec-head{text-align:center;max-width:620px;margin:0 auto 46px;}
+  .sec-head h2{font-size:clamp(28px,3.6vw,40px);font-weight:800;letter-spacing:-.7px;margin-bottom:14px;}
+  .sec-head p{color:var(--text-dim);font-size:16.5px;}
+  .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:22px;}
+  .feat{background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:28px 26px;transition:transform .2s,box-shadow .2s;}
+  .feat:hover{transform:translateY(-3px);box-shadow:0 16px 40px -24px rgba(26,27,46,.4);}
+  .feat .ic{width:46px;height:46px;border-radius:12px;background:var(--brand-soft);display:flex;align-items:center;justify-content:center;margin-bottom:16px;font-size:22px;}
+  .feat h3{font-size:18.5px;font-weight:700;margin-bottom:9px;}
+  .feat p{font-size:14.5px;color:var(--text-dim);}
+
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:26px;counter-reset:s;}
+  .step{counter-increment:s;position:relative;padding-top:8px;}
+  .step::before{content:counter(s);display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:11px;background:var(--brand);color:#fff;font-weight:800;font-size:16px;margin-bottom:15px;}
+  .step h3{font-size:17.5px;font-weight:700;margin-bottom:8px;}
+  .step p{font-size:14.5px;color:var(--text-dim);}
+
+  .prices{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;align-items:start;}
+  .plan{border:1px solid var(--line);border-radius:16px;padding:28px 26px;background:#fff;}
+  .plan.hot{border-color:var(--brand);box-shadow:0 20px 50px -30px rgba(109,94,246,.8);position:relative;}
+  .plan .tag{position:absolute;top:-11px;left:26px;background:var(--brand);color:#fff;font-size:11.5px;font-weight:700;padding:4px 12px;border-radius:12px;}
+  .plan h3{font-size:17px;font-weight:700;color:var(--text-dim);margin-bottom:10px;}
+  .plan .price{font-size:38px;font-weight:800;letter-spacing:-1px;}
+  .plan .price span{font-size:15px;font-weight:500;color:var(--text-mute);}
+  .plan ul{list-style:none;margin:20px 0 24px;display:flex;flex-direction:column;gap:10px;}
+  .plan li{font-size:14.5px;color:var(--text-dim);display:flex;gap:9px;align-items:flex-start;}
+  .plan li::before{content:'✓';color:var(--brand);font-weight:700;flex-shrink:0;}
+  .plan .btn{width:100%;justify-content:center;}
+
+  .cta{background:linear-gradient(135deg,var(--brand),var(--accent));border-radius:22px;padding:60px 40px;text-align:center;color:#fff;}
+  .cta h2{font-size:clamp(27px,3.6vw,38px);font-weight:800;letter-spacing:-.7px;margin-bottom:14px;}
+  .cta p{font-size:17px;opacity:.92;max-width:480px;margin:0 auto 28px;}
+  .cta .btn{background:#fff;color:var(--brand);}
+  .cta .btn:hover{background:#F3F1FE;box-shadow:0 10px 30px -12px rgba(0,0,0,.35);}
+
+  footer{border-top:1px solid var(--line);padding:36px 0;color:var(--text-mute);font-size:14px;}
+  .foot-in{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center;}
+  .foot-in a:hover{color:var(--brand);}
+
+  .reveal{opacity:0;transform:translateY(24px);transition:opacity .7s cubic-bezier(.22,1,.36,1),transform .7s cubic-bezier(.22,1,.36,1);}
+  .reveal.in{opacity:1;transform:none;}
+  @media(max-width:760px){ .nav-links{display:none;} .board{grid-template-columns:1fr;} }
+  @media(prefers-reduced-motion:reduce){ .reveal{opacity:1!important;transform:none!important;} }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-in">
+    <div class="logo"><span class="dot"></span>TaskFlow</div>
+    <div class="nav-links">
+      <a href="#features">Возможности</a>
+      <a href="#how">Как работает</a>
+      <a href="#pricing">Цены</a>
+    </div>
+    <div class="nav-right">
+      <a class="login" href="app.html">Открыть доску</a>
+      <a class="btn" href="app.html">Начать бесплатно</a>
+    </div>
+  </div>
+</nav>
+
+<div class="wrap">
+  <header class="hero">
+    <span class="badge">✦ Работает сразу — без регистрации</span>
+    <h1>Управляйте задачами команды <em>без хаоса</em></h1>
+    <p class="lead">Доски, дедлайны и приоритеты в одном месте. Открыли — и через минуту вся команда видит, кто что делает.</p>
+    <div class="hero-actions">
+      <a class="btn btn-lg" href="app.html">Попробовать бесплатно</a>
+      <a class="btn btn-lg btn-ghost" href="#features">Что внутри</a>
+    </div>
+    <div class="note">Не нужна карта и почта. Данные остаются в вашем браузере.</div>
+
+    <div class="shot">
+      <div class="shot-bar"><i></i><i></i><i></i></div>
+      <div class="board">
+        <div class="bcol"><h4>К выполнению</h4>
+          <div class="card"><div class="t">Дизайн лендинга</div><div class="m"></div><span class="p p-hi">Высокий</span></div>
+          <div class="card"><div class="t">Согласовать смету</div><div class="m"></div><span class="p p-md">Средний</span></div>
+        </div>
+        <div class="bcol"><h4>В работе</h4>
+          <div class="card"><div class="t">Вёрстка главной</div><div class="m"></div><span class="p p-hi">Высокий</span></div>
+          <div class="card"><div class="t">Интеграция оплаты</div><div class="m"></div><span class="p p-lo">Низкий</span></div>
+        </div>
+        <div class="bcol"><h4>Готово</h4>
+          <div class="card"><div class="t">Логотип и брендбук</div><div class="m"></div><span class="p p-lo">Низкий</span></div>
+          <div class="card"><div class="t">Настройка домена</div><div class="m"></div><span class="p p-md">Средний</span></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section id="features">
+    <div class="sec-head">
+      <h2>Всё, что нужно для порядка в задачах</h2>
+      <p>Без лишних настроек и обучения — интерфейс понятен с первого экрана.</p>
+    </div>
+    <div class="grid3">
+      <div class="feat"><div class="ic">🗂</div><h3>Канбан-доска</h3><p>Три колонки: к выполнению, в работе, готово. Перетаскивайте задачи мышкой — прогресс виден сразу.</p></div>
+      <div class="feat"><div class="ic">🎯</div><h3>Приоритеты</h3><p>Три уровня важности с цветовой меткой. Команда понимает, за что браться первым делом.</p></div>
+      <div class="feat"><div class="ic">🕑</div><h3>Дедлайны</h3><p>Ставьте сроки — просроченные задачи подсвечиваются автоматически, ничего не теряется.</p></div>
+      <div class="feat"><div class="ic">🔍</div><h3>Поиск</h3><p>Мгновенный поиск по названию и описанию. Найдёте нужное даже в сотне задач.</p></div>
+      <div class="feat"><div class="ic">📊</div><h3>Прогресс</h3><p>Счётчики и процент выполнения обновляются в реальном времени — видно динамику.</p></div>
+      <div class="feat"><div class="ic">🌙</div><h3>Тёмная тема</h3><p>Переключается одной кнопкой и запоминает ваш выбор. Комфортно работать вечером.</p></div>
+    </div>
+  </section>
+
+  <section id="how" style="background:var(--soft);border-radius:22px;padding:64px 40px;">
+    <div class="sec-head">
+      <h2>Три шага до порядка</h2>
+      <p>От пустой доски до работающего процесса — за пару минут.</p>
+    </div>
+    <div class="steps">
+      <div class="step"><h3>Откройте доску</h3><p>Никакой регистрации: нажали кнопку — доска готова к работе.</p></div>
+      <div class="step"><h3>Добавьте задачи</h3><p>Название, приоритет, дедлайн. Описание — если нужны детали.</p></div>
+      <div class="step"><h3>Двигайте по колонкам</h3><p>Перетаскивайте карточки по мере работы. Прогресс считается сам.</p></div>
+    </div>
+  </section>
+
+  <section id="pricing">
+    <div class="sec-head">
+      <h2>Простые тарифы</h2>
+      <p>Начните бесплатно — платите, только когда вырастете.</p>
+    </div>
+    <div class="prices">
+      <div class="plan">
+        <h3>Старт</h3>
+        <div class="price">0 ₽<span>/мес</span></div>
+        <ul><li>Доска задач без ограничений</li><li>Приоритеты и дедлайны</li><li>Поиск и статистика</li><li>Тёмная тема</li></ul>
+        <a class="btn" href="app.html">Начать бесплатно</a>
+      </div>
+      <div class="plan hot">
+        <span class="tag">Популярный</span>
+        <h3>Команда</h3>
+        <div class="price">490 ₽<span>/мес</span></div>
+        <ul><li>Всё из тарифа «Старт»</li><li>Совместная работа до 10 человек</li><li>Синхронизация между устройствами</li><li>Комментарии к задачам</li><li>История изменений</li></ul>
+        <a class="btn" href="app.html">Попробовать 14 дней</a>
+      </div>
+      <div class="plan">
+        <h3>Бизнес</h3>
+        <div class="price">1 490 ₽<span>/мес</span></div>
+        <ul><li>Всё из тарифа «Команда»</li><li>Без ограничений по участникам</li><li>Интеграции и API</li><li>Приоритетная поддержка</li></ul>
+        <a class="btn btn-ghost" href="app.html">Связаться с нами</a>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="cta">
+      <h2>Наведите порядок уже сегодня</h2>
+      <p>Откройте доску прямо сейчас — это займёт меньше минуты и ничего не будет стоить.</p>
+      <a class="btn btn-lg" href="app.html">Открыть доску задач</a>
+    </div>
+  </section>
+</div>
+
+<footer>
+  <div class="wrap foot-in">
+    <div>© 2026 TaskFlow — демонстрационный проект</div>
+    <div>Разработка: <a href="https://github.com/lufin1488" target="_blank" rel="noopener">github.com/lufin1488</a></div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var els=document.querySelectorAll('section, .shot');
+  if(!('IntersectionObserver' in window)) return;
+  if(window.matchMedia && window.matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  var io=new IntersectionObserver(function(en){
+    en.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+  },{threshold:.08,rootMargin:'0px 0px -6% 0px'});
+  els.forEach(function(el){ el.classList.add('reveal'); io.observe(el); });
+  setTimeout(function(){ els.forEach(function(el){ el.classList.add('in'); }); },2500);
+})();
+</script>
+</body>
+</html>
